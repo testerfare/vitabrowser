@@ -1,0 +1,30 @@
+name: VPK derle
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VITASDK: /usr/local/vitasdk
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kaynagi ac
+        run: unzip -o kaynak.zip
+      - name: VitaSDK kur
+        run: |
+          sudo apt-get update && sudo apt-get install -y cmake git curl
+          sudo mkdir -p $VITASDK && sudo chown $USER $VITASDK
+          export PATH=$VITASDK/bin:$PATH
+          git clone https://github.com/vitasdk/vdpm
+          cd vdpm
+          ./bootstrap-vitasdk.sh
+          ./install-all.sh
+      - name: Derle
+        run: |
+          export PATH=$VITASDK/bin:$PATH
+          curl -fsSL https://curl.se/ca/cacert.pem -o cacert.pem
+          cmake -S . -B build
+          cmake --build build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tarayici-vpk
+          path: build/tarayici.vpk
